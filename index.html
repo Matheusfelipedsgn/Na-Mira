@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1f1ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Na Mira">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Na Mira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brincalhão e organizado, como os apps de rotina das referências
+   IDEA: um painel de cartões coloridos em grade, cada um um pedaço da busca, com objetos 3D da marca
+   PICTURE: cartão azul da meta com o alvo 3D; cartões amarelo, lavanda, céu e rosa para o funil
+   COLOUR and TYPE: fundo #F1F1EE, cartões brancos, azul mira + amarelo, lavanda, céu e rosa; Unbounded nos títulos, Onest no texto
+   LAYOUT: coluna de celular, cantos de 28px, pílulas, barra de navegação preta flutuante */
+:root{color-scheme:light dark;--bg:light-dark(#f1f1ee,#0f1013);--card:light-dark(#ffffff,#1b1c21);--ink:light-dark(#16171b,#eef0f4);--mut:light-dark(#6e717a,#9a9ea8);--line:light-dark(#e2e2dd,#2b2d34);--fog:light-dark(#f1f1ee,#25272d);--ac:#2f5bea;--acs:color-mix(in srgb,var(--ac) 14%,var(--card));--sun:#ffc93c;--lav:#c9bdff;--sky:#afc8ff;--pink:#ffb4dc;--onc:#16171b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+.d{font-family:Unbounded,Onest,sans-serif;letter-spacing:-.02em}
+h1{font:700 27px/1.12 Unbounded,Onest,sans-serif;letter-spacing:-.03em}
+h2{font:600 19px/1.2 Unbounded,Onest,sans-serif;letter-spacing:-.02em}
+h3{font-size:16px;font-weight:700}
+.app{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px 130px}
+.muted{color:var(--mut)}.small{font-size:14px}
+/* topo */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.top .who{flex:1}.top .who b{display:block;font-size:17px}.top .who span{font-size:14px;color:var(--mut)}
+.top a{text-decoration:none;color:inherit}
+.iconbtn{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink);flex:none;text-decoration:none;cursor:pointer}
+.iconbtn svg{width:22px;height:22px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;overflow:hidden;border:2px solid var(--card);padding:0;cursor:pointer;font-size:16px;box-shadow:0 0 0 2px var(--sun)}
+.av img{width:100%;height:100%;object-fit:cover}.av.lg{width:96px;height:96px;font-size:32px;box-shadow:0 0 0 3px var(--sun)}
+.title{margin:2px 0 18px}
+.sec{margin-top:28px}.sec>header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.link{color:var(--ink);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:8px 0;font-family:inherit;cursor:pointer}
+/* cartões */
+.k{position:relative;border-radius:28px;padding:20px;overflow:hidden;color:var(--onc)}
+.k.white{background:var(--card);color:var(--ink)}
+.k .art{position:absolute;pointer-events:none}
+.hero{background:var(--ac);color:#fff;min-height:200px;display:flex;flex-direction:column;gap:10px;padding:22px}
+.hero h1{font-size:26px;max-width:62%}.hero p{max-width:60%;color:rgba(255,255,255,.85);font-size:15px}
+.hero .art{right:-18px;top:-6px;width:190px}
+.track{height:12px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;max-width:62%}.track i{display:block;height:100%;background:#fff;border-radius:99px}
+.pillbtn{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:#fff;color:#16171b;border-radius:99px;padding:10px 16px;font-weight:700;font-size:14px;text-decoration:none;border:0;font-family:inherit;cursor:pointer;min-height:44px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+.days div{border:1.5px solid var(--line);border-radius:99px;padding:8px 0 10px;text-align:center;font-size:12px;color:var(--mut);background:var(--card)}
+.days div b{display:block;font-size:16px;color:var(--ink);font-weight:600}
+.days div i{display:block;width:5px;height:5px;border-radius:50%;margin:0 auto 3px;background:transparent}
+.days div.has i{background:var(--ink)}
+.days div.today{background:var(--ink);border-color:var(--ink);color:var(--bg)}.days div.today b{color:var(--bg)}.days div.today.has i{background:var(--bg)}
+.next{display:flex;gap:14px;align-items:center;background:var(--lav);border-radius:24px;padding:16px 18px;text-decoration:none;color:#16171b;margin-top:12px}
+.next strong{display:block;font-size:16px}.next span{font-size:14px;opacity:.8}
+.next .go{margin-left:auto;width:40px;height:40px;border-radius:50%;background:#16171b;color:#fff;display:grid;place-items:center;flex:none}
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bento .k{min-height:128px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none}
+.bento .k.tall{grid-row:span 2;min-height:268px}
+.bento .k b{font:700 40px/1 Unbounded,sans-serif;letter-spacing:-.04em}
+.bento .k span{font-weight:600;font-size:15px}
+.bento .art{right:-14px;bottom:-14px;width:120px}
+.tagk{display:inline-block;background:rgba(255,255,255,.55);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;align-self:flex-start}
+/* pilha */
+.deck{position:relative;height:286px;touch-action:pan-y}
+.jc{position:absolute;inset:0;background:var(--sun);color:#16171b;border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:10px;user-select:none;cursor:grab;overflow:hidden}
+.jc.b1{transform:translateY(12px) scale(.95);background:var(--pink)}.jc.b2{transform:translateY(24px) scale(.9);background:var(--sky)}
+.jc .art{right:-22px;bottom:-24px;width:150px;position:absolute;pointer-events:none}
+.jc h3{font:600 20px/1.2 Unbounded,sans-serif;letter-spacing:-.02em;max-width:85%}
+.jc p.d{font-family:Onest,sans-serif;letter-spacing:0;font-size:14px;max-width:62%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;opacity:.85}
+.mono{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;flex:none}
+.stamp{position:absolute;top:20px;right:20px;font:700 15px Unbounded,sans-serif;padding:6px 12px;border-radius:99px;background:#16171b;color:#fff;opacity:0}
+.deckbtns{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:30px}
+.round{width:60px;height:60px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.round.yes{background:var(--ink);border-color:var(--ink);color:var(--bg);width:68px;height:68px}.round.mid{width:52px;height:52px}
+.round svg{width:24px;height:24px}
+/* etiquetas */
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:600;padding:4px 11px;border-radius:99px;background:rgba(255,255,255,.6);color:#16171b;white-space:nowrap}
+.white .tag,.sheet .tag{background:var(--fog);color:var(--ink)}
+.tag.ac{background:var(--acs);color:var(--ac)}
+.grade{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font:700 15px Unbounded,sans-serif;color:#fff;flex:none}
+/* lista de vagas */
+.seg{display:flex;gap:8px;overflow-x:auto;padding:2px 18px 6px;margin:0 -18px 14px;scrollbar-width:none}
+.seg button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 16px;font:600 15px Onest,sans-serif;min-height:44px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg em{font-style:normal;opacity:.55;margin-left:5px}
+.jobs{display:flex;flex-direction:column;gap:12px;list-style:none;padding:0;margin:0}
+.jobs button{width:100%;text-align:left;border:0;background:var(--card);border-radius:26px;padding:16px 18px;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.jobs .row1{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.jobs b{font:600 16px/1.25 Unbounded,sans-serif;letter-spacing:-.02em}
+.jobs .meta{font-size:14px;color:var(--mut);margin-top:3px}
+.prog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;font-weight:600}
+.prog div{height:8px;border-radius:99px;background:var(--fog);overflow:hidden}.prog i{display:block;height:100%;border-radius:99px;background:var(--ac)}
+.pill{font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;white-space:nowrap;color:#16171b}
+.late{color:#c2410c;font-size:12px;font-weight:700}
+.empty{padding:34px 20px;text-align:center;background:var(--card);border-radius:28px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.empty .art{width:120px;position:static}
+/* formulários */
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+input,select,textarea{width:100%;font:16px Onest,sans-serif;padding:13px 16px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);min-height:50px}
+textarea{min-height:110px;resize:vertical;line-height:1.45}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 55%,transparent);outline-offset:2px}
+.btn{font:700 16px Onest,sans-serif;min-height:54px;padding:12px 22px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.acb{background:var(--ac);color:#fff}.btn.sec2{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.btn.wide{width:100%}.btn.danger{background:none;color:#c2410c;border:0}
+.btn svg{width:20px;height:20px}.btn:disabled{opacity:.55}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.bar .btn{flex:1 1 140px}
+.group{background:var(--card);border-radius:26px;padding:4px 18px 16px;margin-top:12px}
+.group>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:58px;cursor:pointer;font:600 16px Unbounded,sans-serif;letter-spacing:-.02em}
+.group>summary::-webkit-details-marker{display:none}
+.group>summary::after{content:"+";font:400 24px Onest;color:var(--mut)}
+.group[open]>summary::after{content:"–"}
+.group summary small{font:500 13px Onest,sans-serif;color:var(--mut);margin-left:auto;margin-right:12px;letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:500 15px Onest,sans-serif;cursor:pointer;min-height:42px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip .x{margin-left:6px;opacity:.6}
+.addrow{display:flex;gap:8px;margin-top:10px}.addrow input{flex:1}.addrow .btn{min-height:50px;padding:0 18px}
+.colors{display:flex;gap:12px;flex-wrap:wrap}.colors button{width:42px;height:42px;border-radius:50%;border:3px solid var(--card);outline:2px solid transparent;cursor:pointer}
+.colors button.on{outline-color:var(--ink)}
+.phead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin:6px 0 16px}
+.people{display:flex;gap:14px;overflow-x:auto;margin:0 -18px 14px;padding:4px 18px;scrollbar-width:none}
+.people button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:500 13px Onest,sans-serif;color:var(--mut);cursor:pointer;flex:none;width:64px}
+.people button.on{color:var(--ink)}
+.people .plus{background:var(--card);color:var(--ink);font-size:24px;font-weight:400;box-shadow:none;border:1.5px dashed var(--line)}
+.meter{height:10px;background:var(--fog);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ac);border-radius:99px}
+/* buscar */
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.boards a{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px;border-radius:24px;color:#16171b;text-decoration:none;font:600 16px Unbounded,sans-serif;letter-spacing:-.02em;min-height:104px}
+.boards a span{font:500 13px Onest,sans-serif;letter-spacing:0;opacity:.75}
+pre{white-space:pre-wrap;background:var(--card);border-radius:22px;padding:16px;font:15px/1.5 Onest,sans-serif;margin:0}
+/* avaliação */
+.score{display:flex;gap:16px;align-items:center;padding:18px;border-radius:26px;background:var(--sun);color:#16171b}
+.score .grade{width:64px;height:64px;font-size:30px;border-radius:20px}
+.dim{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 2.2em;gap:10px;align-items:center;font-size:14px;margin:10px 0}
+.dim b{text-align:right}
+ul.plain{padding-left:18px;margin:6px 0}ul.plain li{margin:4px 0}
+/* plano */
+.stage{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;margin-top:14px}
+.stage .when{font-size:12px;font-weight:600;color:var(--mut);padding-top:18px;line-height:1.3}
+.stage .k{padding:14px 16px}
+.stage .k h3{font:600 15px/1.25 Unbounded,sans-serif;letter-spacing:-.02em;margin-bottom:4px}
+.task{font-weight:400;margin:0;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:9px 0;cursor:pointer;font-size:15px;line-height:1.4}
+.task input{width:22px;height:22px;min-height:0;margin:0;accent-color:#16171b;border-radius:50%}
+.task.done span{opacity:.5;text-decoration:line-through}
+.card2{width:100%;text-align:left;border:0;background:var(--card);border-radius:22px;padding:16px 18px;margin-bottom:10px;font:inherit;color:inherit;cursor:pointer}
+.card2 b{display:block;font-weight:600}.card2 p{margin-top:10px;font-size:15px}
+.card2.rev{background:var(--lav);color:#16171b}
+.goalt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.goalt button{border:0;border-radius:22px;padding:16px 8px;font:600 14px Unbounded,sans-serif;color:#16171b;cursor:pointer;min-height:72px;opacity:.55}
+.goalt button.on{opacity:1;box-shadow:0 0 0 3px var(--ink)}
+/* navegação, folha, aviso */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 28px));background:#16171b;border-radius:40px;padding:6px;z-index:10;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
+.tabbar nav{display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+.tabbar a{display:grid;place-items:center;height:56px;color:#a7aab3;text-decoration:none;border-radius:50%}
+.tabbar a svg{width:24px;height:24px}
+.tabbar a.on{background:#fff;color:#16171b;width:56px;margin:0 auto}
+.brand{display:none}
+.scrim{position:fixed;inset:0;background:rgba(10,12,18,.42);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:30px 30px 0 0;z-index:21;padding:10px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-width:560px;margin:0 auto}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+body.open .scrim{opacity:1;pointer-events:auto}body.open .sheet{transform:none}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:16px 0 6px}
+.steps button{border:0;background:var(--card);color:var(--mut);border-radius:99px;padding:10px 2px;font:600 12px Onest,sans-serif;cursor:pointer;min-height:44px}
+.steps button.done{background:var(--lav);color:#16171b}.steps button.cur{background:var(--ink);color:var(--bg)}
+.toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,20px);background:var(--sun);color:#16171b;font-weight:600;padding:12px 18px;border-radius:99px;z-index:30;display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;font-size:15px}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}.toast button{background:none;border:0;color:inherit;font:700 15px Onest,sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
+.off{position:sticky;top:0;z-index:15;background:#16171b;color:#fff;font-size:14px;padding:10px 18px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:380px){.hero h1{font-size:22px}.hero .art{width:150px}.dim{grid-template-columns:minmax(0,1fr) 2.2em}.dim .meter{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <mask id="nmCut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/>
+  <rect x="29" y="-1" width="6" height="17" rx="1" fill="#000"/><rect x="29" y="48" width="6" height="17" rx="1" fill="#000"/>
+  <rect x="-1" y="29" width="17" height="6" rx="1" fill="#000"/><rect x="48" y="29" width="17" height="6" rx="1" fill="#000"/>
+  <circle cx="32" cy="32" r="10.5" fill="#000"/></mask>
+ <symbol id="nm" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="currentColor" mask="url(#nmCut)"/><circle cx="35.5" cy="28.5" r="4.6" fill="currentColor"/></symbol>
+</defs></svg>
+<div class="off" id="off" hidden>Sem internet. Você está vendo a última versão salva, e o plano funciona normalmente.</div>
+<div class="app" id="main"><p class="muted">Carregando…</p></div>
+<div class="tabbar"><nav id="tabs">
+ <a href="#hoje" aria-label="Hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+ <a href="#vagas" aria-label="Vagas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12.5h18"/></svg></a>
+ <a href="#buscar" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a>
+ <a href="#plano" aria-label="Plano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></a>
+ <a href="#perfil" aria-label="Perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+</nav></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastAct" hidden>Desfazer</button></div>
+<input type="file" id="photo" accept="image/*" hidden><input type="file" id="restore" accept="application/json,.json" hidden>
+
+<script>
+{
+window.NM_PWA=true;
+const ST=['Encontrada','Avaliada','Candidatada','Entrevista','Proposta','Contratada','Descartada'];
+const LB={Encontrada:'Nova',Avaliada:'Na mira',Candidatada:'Candidatei',Entrevista:'Entrevista',Proposta:'Proposta',Contratada:'Contratada',Descartada:'Descartada'};
+const SC={Encontrada:'#9aa0a8',Avaliada:'#7c5cd6',Candidatada:'#1f7ae0',Entrevista:'#e08a00',Proposta:'#12a36f',Contratada:'#0b7a52',Descartada:'#c9cdd3'};
+const PB={Encontrada:'#e4e4df',Avaliada:'#ffc93c',Candidatada:'#afc8ff',Entrevista:'#ffb4dc',Proposta:'#c9bdff',Contratada:'#9fe2bf',Descartada:'#e4e4df'};
+const GC={A:'#12a36f',B:'#4bb543',C:'#e08a00',D:'#e5484d',F:'#b42318'};
+const COLORS=['#2f5bea','#0e8a6a','#d6336c','#e8590c','#7048e8','#1a1c21'];
+const SETORES=['Energia','Tecnologia','Bancos e fintechs','Saúde','Telecom','Varejo','E-commerce','Educação','Seguros','Turismo','Logística','Serviços públicos'];
+const BENEF=['Home office','Plano de saúde','Vale-refeição','Horário fixo','Folga no fim de semana','Plano de carreira','Bônus por meta','Perto de casa'];
+const FIELDS=[['nome','Nome'],['cidade','Cidade'],['modalidade','Modalidade'],['salario','Pretensão salarial'],['contrato','Contrato'],['disponibilidade','Disponibilidade'],['senioridade','Nível'],['area','Área'],['resumo','Resumo'],['experiencias','Experiências'],['formacao','Formação e cursos'],['habilidades','Habilidades'],['idiomas','Idiomas'],['diferenciais','Conquistas'],['restricoes','Não quer'],['linkedin','LinkedIn'],['cv','Currículo']];
+const KEY=['nome','cidade','modalidade','cargos','salario','resumo','experiencias','formacao','habilidades','diferenciais','cv'];
+const S={profiles:[],jobs:[],cur:null,db:null,ai:null,local:false,draft:null,seg:'Ativas',sheet:null,evalDraft:{},pending:false};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const list=s=>Array.isArray(s)?s:String(s||'').split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const today=()=>new Date().toISOString().slice(0,10);
+const addDays=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+const prof=()=>S.profiles.find(p=>p.id===S.cur);
+const jobsOf=()=>S.jobs.filter(j=>j.pid===S.cur);
+const pct=p=>p?Math.round(KEY.filter(k=>list(p[k]).length).length/KEY.length*100):0;
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 45% 42%)`};
+const safeColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:COLORS[0];
+const avatar=(p,cls='')=>{const c=safeColor(p&&p.cor);return /^data:image\/(png|jpe?g|webp);base64,/.test(p&&p.foto||'')?`<span class="av ${cls}" style="background:${c}"><img alt="" src="${p.foto}"></span>`:`<span class="av ${cls}" style="background:${c}">${esc(initials(p&&p.nome))}</span>`};
+const money=s=>{const m=String(s||'').match(/R\$\s?[\d.,]+(\s?(a|–|-)\s?R\$\s?[\d.,]+)?/);return m?m[0]:''};
+const ICON={x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>',spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/></svg>'};
+
+
+/* ---------- objetos 3D (SVG) ---------- */
+let AID=0;
+const shade=(hex,a)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=a<0?0:255,t=Math.abs(a);r=Math.round(r+(f-r)*t);g=Math.round(g+(f-g)*t);b=Math.round(b+(f-b)*t);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)};
+const grad=(id,c)=>`<radialGradient id="${id}" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="${shade(c,.55)}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.38)}"/></radialGradient>`;
+const ART={
+ target(c){const i='a'+(++AID),ac=safeColor(c);return `<svg class="art" viewBox="0 0 200 200" aria-hidden="true"><defs>${grad(i+'s',ac)}<linearGradient id="${i}b" x1="0" x2="1"><stop offset="0" stop-color="${shade(ac,-.25)}"/><stop offset=".5" stop-color="${shade(ac,-.05)}"/><stop offset="1" stop-color="${shade(ac,-.5)}"/></linearGradient><radialGradient id="${i}t" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe5f5"/></radialGradient>${grad(i+'y','#ffc93c')}</defs>
+  <ellipse cx="104" cy="168" rx="70" ry="14" fill="#000" opacity=".18"/>
+  <g transform="rotate(-14 100 110)"><path d="M22 96v26a78 32 0 0 0 156 0V96z" fill="url(#${i}b)"/><ellipse cx="100" cy="96" rx="78" ry="32" fill="url(#${i}t)"/><ellipse cx="100" cy="96" rx="58" ry="23.5" fill="url(#${i}s)"/><ellipse cx="100" cy="96" rx="38" ry="15.5" fill="#fff"/><ellipse cx="100" cy="96" rx="19" ry="8" fill="url(#${i}y)"/></g>
+  <path d="M100 92 L168 28" stroke="#16171b" stroke-width="6" stroke-linecap="round"/><path d="M160 22l22-10-6 24z" fill="#ff8fc8"/><path d="M168 34l26 2-18 18z" fill="#ff5fae"/></svg>`},
+ flower(c){const i='a'+(++AID);let s='';for(let k=0;k<6;k++){const a=k*Math.PI/3;s+=`<circle cx="${(100+34*Math.cos(a)).toFixed(1)}" cy="${(100+34*Math.sin(a)).toFixed(1)}" r="30"/>`}return `<svg class="art" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="${i}" gradientUnits="userSpaceOnUse" cx="70" cy="60" r="150"><stop offset="0" stop-color="${shade(c,.5)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.42)}"/></radialGradient></defs><g fill="url(#${i})" transform="rotate(12 100 100)">${s}<circle cx="100" cy="100" r="34"/></g></svg>`},
+ buddy(c){const i='a'+(++AID);return `<svg class="art" viewBox="0 0 200 200" aria-hidden="true"><defs>${grad(i,c)}</defs><ellipse cx="100" cy="182" rx="54" ry="10" fill="#000" opacity=".15"/><circle cx="100" cy="104" r="70" fill="url(#${i})"/><ellipse cx="78" cy="96" rx="9" ry="13" fill="#16171b"/><ellipse cx="120" cy="96" rx="9" ry="13" fill="#16171b"/><circle cx="81" cy="91" r="3.5" fill="#fff"/><circle cx="123" cy="91" r="3.5" fill="#fff"/><path d="M84 124q16 14 32 0" stroke="#16171b" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="64" cy="120" rx="9" ry="5" fill="#ff8fc8" opacity=".7"/><ellipse cx="136" cy="120" rx="9" ry="5" fill="#ff8fc8" opacity=".7"/></svg>`},
+ ring(c){const i='a'+(++AID);return `<svg class="art" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(c,.5)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.45)}"/></linearGradient></defs><g transform="rotate(-20 100 100)"><ellipse cx="100" cy="100" rx="64" ry="44" fill="none" stroke="url(#${i})" stroke-width="32"/><ellipse cx="100" cy="92" rx="62" ry="40" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5"/></g></svg>`},
+ pill(c){const i='a'+(++AID);return `<svg class="art" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,.5)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.45)}"/></linearGradient></defs><g transform="rotate(-35 100 100)"><rect x="30" y="72" width="140" height="56" rx="28" fill="url(#${i})"/><rect x="48" y="80" width="80" height="8" rx="4" fill="#fff" opacity=".45"/></g></svg>`}
+};
+const DAYN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+/* ---------- dados ---------- */
+function cache(){ls.set('pe-cache',{profiles:S.profiles,jobs:S.jobs})}
+function local(col,obj,remove){const arr=S[col].filter(x=>x.id!==(remove||obj.id));if(!remove)arr.push(obj);S[col]=arr;cache();render()}
+function queue(op){const q=ls.get('pe-queue')||[];q.push(op);ls.set('pe-queue',q)}
+async function flush(){const q=ls.get('pe-queue')||[];if(!S.db||!q.length||!navigator.onLine)return;ls.set('pe-queue',[]);
+  for(const op of q){try{op.del?await S.db.collection(op.col).doc(op.id).delete():await S.db.collection(op.col).doc(op.obj.id).set(op.obj)}catch(e){queue(op)}}}
+async function save(col,obj){
+  obj=JSON.parse(JSON.stringify({...obj,updated:Date.now()}));local(col,obj);
+  if(!S.db)return;
+  if(!navigator.onLine){queue({col,obj});return}
+  try{await S.db.collection(col).doc(obj.id).set(obj)}catch(e){queue({col,obj})}
+}
+async function del(col,id){
+  local(col,null,id);if(!S.db)return;
+  if(!navigator.onLine){queue({col,id,del:1});return}
+  try{await S.db.collection(col).doc(id).delete()}catch(e){queue({col,id,del:1})}
+}
+function useLocal(){if(S.db||S.local)return;S.local=true;if(!S.profiles.length){S.profiles=ls.get('pe-profiles')||[];S.jobs=ls.get('pe-jobs')||[]}pickCur();render()}
+function pickCur(){if(!S.profiles.find(p=>p.id===S.cur))S.cur=(S.profiles.find(p=>p.id===ls.get('pe-cur'))||S.profiles[0]||{}).id||null}
+async function setStatus(j,st){
+  const n={...j,status:st};
+  if(st==='Candidatada'&&!n.appliedAt){n.appliedAt=Date.now();if(!n.followup)n.followup=addDays(7)}
+  await save('jobs',n);
+}
+
+/* ---------- IA ---------- */
+function ptext(p){
+  const extra=[p.interesses&&p.interesses.length?'Setores de interesse: '+p.interesses.join(', '):'',p.beneficios&&p.beneficios.length?'Valoriza: '+p.beneficios.join(', '):'','Cargos-alvo: '+list(p.cargos).join(', ')];
+  return FIELDS.filter(f=>p[f[0]]).map(f=>f[1]+': '+p[f[0]]).concat(extra).filter(Boolean).join('\n');
+}
+async function ask(prompt){
+  if(S.ai.json)return await S.ai.json(prompt,{modelTier:'default'});
+  const t=(await S.ai(prompt)).text;return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+}
+async function aiRun(btn,fn){
+  if(!navigator.onLine){toast('Isso precisa de internet. O resto do app funciona offline.');return}
+  const t=btn.innerHTML;btn.disabled=true;btn.textContent='Pensando…';
+  try{await fn()}catch(e){toast(e&&e.code==='rate_limited'?'Muitas solicitações. Tente de novo em um minuto.':'A IA não respondeu. Tente de novo.')}
+  btn.disabled=false;btn.innerHTML=t;
+}
+const EVAL_PROMPT=(p,d)=>`Você é headhunter no Brasil. Avalie a aderência entre a candidata e a vaga, considerando também modalidade, salário, setores de interesse e o que ela valoriza. Seja honesto: não infle a nota. Responda APENAS JSON {"nota":"A|B|C|D|F","score":0-100,"recomendacao":"Candidatar-se|Talvez|Pular","resumo":"2 frases","dimensoes":[{"nome":"Cargo e funções","score":0-100},{"nome":"Habilidades","score":0-100},{"nome":"Experiência","score":0-100},{"nome":"Local e modalidade","score":0-100},{"nome":"Salário e contrato","score":0-100},{"nome":"Interesses","score":0-100}],"pontos_fortes":[3-4 itens],"lacunas":[2-4 itens],"palavras_chave":[8-10 termos da vaga para o currículo]}.\n\nPERFIL:\n${ptext(p)}\n\nVAGA: ${d.titulo} — ${d.empresa||''} — ${d.local||''}\n${d.descricao||''}`;
+
+/* ---------- telas ---------- */
+const V={};
+function header(title,sub){const p=prof();return `<div class="top">${p?`<a href="#perfil" aria-label="Perfil">${avatar(p)}</a>`:''}<div class="who"><b>${esc(first(p&&p.nome)||'Na Mira')}</b><span>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'})}</span></div><a class="iconbtn" href="#buscar" aria-label="Buscar vagas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a></div><h1 class="title">${title}</h1>${sub?`<p class="muted" style="margin:-10px 0 18px">${sub}</p>`:''}`}
+function noProfile(){return `<h1 class="title">Bem-vinda ao Na Mira</h1><div class="empty">${ART.buddy('#2f5bea')}<p>Cadastre a primeira pessoa que está procurando emprego.</p><button class="btn" data-a="newP">Criar perfil</button></div>`}
+
+V.hoje=()=>{
+  const p=prof();if(!p)return noProfile();
+  const js=jobsOf(),meta=+p.meta||10,wk=js.filter(j=>j.appliedAt&&Date.now()-j.appliedAt<7*864e5).length,ac=safeColor(p.cor);
+  const news=js.filter(j=>j.status==='Encontrada').sort((a,b)=>(a.created||0)-(b.created||0));
+  const due=js.filter(j=>j.followup&&j.followup<=today()&&['Candidatada','Entrevista'].includes(j.status));
+  const want=js.filter(j=>j.status==='Avaliada');
+  let nx;
+  if(pct(p)<70)nx=['Complete o perfil','A IA precisa de mais dados.','#perfil'];
+  else if(due.length)nx=['Fazer follow-up',`${due[0].empresa||due[0].titulo}: mande uma mensagem curta.`,'#vagas'];
+  else if(want.length)nx=['Candidatar-se',`${want.length} vaga${want.length>1?'s':''} na mira esperando você.`,'#vagas'];
+  else if(!p.plano)nx=['Criar seu plano','Um passo a passo até o objetivo, que funciona offline.','#plano'];
+  else nx=['Buscar vagas','Traga vagas novas para a pilha.','#buscar'];
+  const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const iso=d.toISOString().slice(0,10);
+    const has=js.some(j=>(j.appliedAt&&new Date(j.appliedAt).toISOString().slice(0,10)===iso)||j.followup===iso);
+    return `<div class="${iso===today()?'today':''} ${has?'has':''}"><i></i>${DAYN[d.getDay()]}<b>${d.getDate()}</b></div>`}).join('');
+  const c=s=>js.filter(j=>j.status===s).length;
+  const B=[['Avaliada','Na mira','tall','var(--sun)',ART.flower('#ff9f1c')],['Candidatada','Candidatei','','var(--sky)',ART.ring('#5b7cfa')],['Entrevista','Entrevistas','','var(--pink)',ART.pill('#ff5fae')]];
+  return `${header('Oi, '+esc(first(p.nome))+'!')}
+  <div class="k hero">${ART.target(ac)}<span class="tagk" style="background:rgba(255,255,255,.2);color:#fff">Meta da semana</span><h1>${wk} de ${meta} candidaturas</h1>
+   <div class="track"><i style="width:${Math.min(100,wk/meta*100)}%"></i></div><p>${wk>=meta?'Meta batida. Agora é caprichar nas entrevistas.':`Faltam ${meta-wk}. Uma por vez.`}</p>
+   <a class="pillbtn" href="#buscar">Buscar vagas</a></div>
+  <div class="days" aria-label="Semana">${days}</div>
+  <a class="next" href="${nx[2]}"><div><span>Próximo passo</span><strong>${esc(nx[0])}</strong><span>${esc(nx[1])}</span></div><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+  <section class="sec"><header><h2>Vagas novas</h2><span class="muted small">${news.length?news.length+' para triar':''}</span></header>
+   ${news.length?`<div class="deck" id="deck">${news.slice(0,3).reverse().map((j,i,a)=>deckCard(j,a.length-1-i)).join('')}</div>
+   <div class="deckbtns"><button class="round" data-a="skip" aria-label="Passar">${ICON.x}</button><button class="round yes" data-a="want" aria-label="Pôr na mira">${ICON.ok}</button>${S.ai?`<button class="round mid" data-a="evalTop" aria-label="Ver e avaliar">${ICON.spark}</button>`:''}</div>
+   <p class="muted small" style="text-align:center;margin-top:10px">Arraste para a direita para pôr na mira.</p>`
+   :`<div class="empty">${ART.buddy('#ffc93c')}<p>Nenhuma vaga nova. Que tal buscar?</p><a class="btn" href="#buscar">Buscar vagas</a></div>`}</section>
+  <section class="sec"><header><h2>Seu funil</h2><a class="link" href="#vagas">Ver tudo</a></header>
+   <div class="bento">${B.map(b=>`<a class="k ${b[2]}" href="#vagas" data-seg="${b[0]}" style="background:${b[3]}">${b[4]}<span class="tagk">${b[1]}</span><b>${c(b[0])}</b></a>`).join('')}</div></section>`;
+};
+function mono(j){return `<span class="mono" style="background:${hue(j.empresa||j.titulo)}">${esc((j.empresa||j.titulo||'?').trim()[0]||'?').toUpperCase()}</span>`}
+function deckCard(j,depth){
+  const g=j.av&&GC[j.av.nota],m=money(j.local+' '+j.descricao);
+  return `<article class="jc ${depth?'b'+depth:''}" data-id="${esc(j.id)}" ${depth?'aria-hidden="true"':''}>${depth?'':ART.flower('#ff9f1c')}
+   <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div class="tags">${j.local?`<span class="tag">${esc(j.local.split(/·|,/)[0].trim())}</span>`:''}${m?`<span class="tag">${esc(m)}</span>`:''}</div>${g?`<span class="grade" style="background:${g}">${esc(j.av.nota)}</span>`:''}</div>
+   <h3>${esc(j.titulo)}</h3><p style="font-weight:600">${esc(j.empresa||'')}</p>
+   <p class="d">${esc(j.descricao||'')}</p>
+   <span class="stamp" data-stamp></span></article>`;
+}
+V.vagas=()=>{
+  const p=prof();if(!p)return noProfile();
+  const js=jobsOf(),segs=['Ativas',...ST.filter(s=>s!=='Encontrada'),'Encontrada'];
+  const n=s=>s==='Ativas'?js.filter(j=>!['Descartada','Contratada'].includes(j.status)).length:js.filter(j=>j.status===s).length;
+  const shown=js.filter(j=>S.seg==='Ativas'?!['Descartada','Contratada'].includes(j.status):j.status===S.seg).sort((a,b)=>ST.indexOf(a.status)-ST.indexOf(b.status)||(b.updated||0)-(a.updated||0));
+  return `${header('Vagas')}
+  <div class="seg">${segs.filter(s=>s==='Ativas'||n(s)).map(s=>`<button class="${s===S.seg?'on':''}" data-seg="${s}">${s==='Ativas'?'Ativas':LB[s]}<em>${n(s)}</em></button>`).join('')}</div>
+  ${shown.length?`<ul class="jobs">${shown.map(j=>{const late=j.followup&&j.followup<=today()&&['Candidatada','Entrevista'].includes(j.status);const g=j.av&&GC[j.av.nota];
+   return `<li><button data-open="${esc(j.id)}"><div class="row1"><span class="pill" style="background:${PB[j.status]}">${LB[j.status]}</span>${late?'<span class="late">Follow-up hoje</span>':''}${g?`<span class="grade" style="background:${g}">${esc(j.av.nota)}</span>`:''}</div>
+   <div><b>${esc(j.titulo)}</b><div class="meta">${esc([j.empresa,(j.local||'').split('·')[0].trim()].filter(Boolean).join(', '))}</div></div>
+   ${j.av?`<div class="prog"><div><i style="width:${Math.max(0,Math.min(100,+j.av.score||0))}%"></i></div><span>${esc(j.av.score)}% de aderência</span></div>`:''}</button></li>`}).join('')}</ul>`
+  :`<div class="empty">${ART.buddy('#afc8ff')}<p>Nada aqui ainda.</p><a class="btn" href="#buscar">Buscar vagas</a></div>`}
+  <div class="bar"><a class="btn" href="#avaliar">Adicionar vaga</a></div>`;
+};
+function sheetJob(j){
+  const idx=ST.indexOf(j.status),steps=ST.slice(1,6);
+  const lk=/^https:\/\//.test(j.link||'')?`<a class="btn sec2" href="${esc(j.link)}" target="_blank" rel="noopener">Abrir anúncio</a>`:'';
+  return `<div style="display:flex;gap:12px;align-items:center">${mono(j)}<div><h2>${esc(j.titulo)}</h2><p class="muted">${esc(j.empresa||'')}</p></div></div>
+  <div class="tags" style="margin-top:12px">${j.local?`<span class="tag">${esc(j.local)}</span>`:''}</div>
+  <div class="steps" role="group" aria-label="Status">${steps.map(s=>{const i=ST.indexOf(s);return `<button data-st="${s}" class="${i===idx?'cur':i<idx&&j.status!=='Descartada'?'done':''}">${LB[s]}</button>`}).join('')}</div>
+  <label for="fu">Lembrete de follow-up</label><input type="date" id="fu" value="${esc(j.followup||'')}">
+  ${j.av?`<div style="margin-top:18px">${evalHtml(j.av)}</div>`:''}
+  ${j.kit?`<div style="margin-top:18px">${kitHtml(j.kit)}</div>`:''}
+  ${j.descricao?`<details class="group" style="margin-top:14px"><summary>Descrição da vaga</summary><p class="small" style="white-space:pre-wrap">${esc(j.descricao)}</p></details>`:''}
+  <div class="bar">${lk}${S.ai&&!j.av&&j.descricao?`<button class="btn sec2" data-a="evalJob">Avaliar com IA</button>`:''}${S.ai?`<button class="btn" data-a="kit">${j.kit?'Refazer kit':'Gerar kit de candidatura'}</button>`:''}</div>
+  <div class="bar">${j.status!=='Descartada'?'<button class="btn danger" data-st="Descartada">Descartar</button>':'<button class="btn danger" data-st="Encontrada">Voltar para novas</button>'}<button class="btn danger" data-a="delJob">Excluir</button></div>`;
+}
+function evalHtml(a){
+  return `<div class="score"><span class="grade" style="background:${GC[a.nota]||'#9aa0a8'}">${esc(a.nota)}</span><div><b>${esc(a.recomendacao)}</b> <span class="muted">${esc(a.score)}/100</span><p class="small" style="margin-top:4px">${esc(a.resumo)}</p></div></div>
+  ${(a.dimensoes||[]).map(x=>`<div class="dim"><span>${esc(x.nome)}</span><div class="meter"><i style="width:${Math.max(0,Math.min(100,+x.score||0))}%"></i></div><b>${esc(x.score)}</b></div>`).join('')}
+  <h3 style="margin-top:14px">A favor</h3><ul class="plain">${(a.pontos_fortes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <h3 style="margin-top:10px">Pontos de atenção</h3><ul class="plain">${(a.lacunas||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <h3 style="margin:10px 0 8px">Palavras para usar no currículo</h3><div class="tags">${(a.palavras_chave||[]).map(x=>`<span class="tag ac">${esc(x)}</span>`).join('')}</div>`;
+}
+function kitHtml(k){
+  const b=(t,v,id)=>`<h3 style="margin:16px 0 8px">${t}</h3><pre id="${id}">${esc(v)}</pre><button class="link" data-copy="#${id}">Copiar</button>`;
+  return `<h2>Kit de candidatura</h2>${b('Resumo para o currículo',k.resumo_cv,'k1')}${b('Experiências reescritas',(k.bullets||[]).map(x=>'• '+x).join('\n'),'k2')}${b('Carta de apresentação',k.carta,'k3')}${b('Mensagem para o recrutador',k.mensagem,'k4')}${b('Perguntas prováveis na entrevista',(k.perguntas||[]).map((q,i)=>(i+1)+'. '+q).join('\n'),'k5')}<p class="muted small" style="margin-top:10px">Revise antes de enviar: nada deve dizer algo que não esteja no perfil.</p>`;
+}
+
+V.buscar=()=>{
+  const p=prof();if(!p)return noProfile();
+  const cargos=list(p.cargos);if(!cargos.length)return `${header('Buscar')}<div class="empty"><p>Adicione cargos no perfil para gerar as buscas.</p><a class="btn" href="#perfil">Abrir perfil</a></div>`;
+  const c=cargos.includes(S.cargo)?S.cargo:cargos[0];S.cargo=c;
+  const loc=(p.cidade||'').replace(/\(.*\)/,'').trim(),rem=/remot|h[ií]brid/i.test(p.modalidade||''),e=encodeURIComponent;
+  const B=[['LinkedIn','últimos 7 dias',`https://www.linkedin.com/jobs/search/?keywords=${e(c)}&location=${e(loc||'Brasil')}&f_TPR=r604800${rem?'&f_WT=2%2C3':''}`],
+   ['LinkedIn','só remoto, Brasil',`https://www.linkedin.com/jobs/search/?keywords=${e(c)}&location=Brasil&f_WT=2&f_TPR=r604800`],
+   ['Indeed','últimos 7 dias',`https://br.indeed.com/jobs?q=${e(c)}&l=${e(loc)}&fromage=7`],
+   ['Indeed','home office',`https://br.indeed.com/jobs?q=${e(c+' home office')}&fromage=7`],
+   ['Gupy','portal de vagas',`https://portal.gupy.io/job-search/term=${e(c)}`],
+   ['Vagas.com','na cidade',`https://www.vagas.com.br/vagas-de-${slug(c)}-em-${slug(loc.split(',')[0]||'brasil')}`],
+   ['InfoJobs','todas',`https://www.infojobs.com.br/empregos.aspx?palabra=${e(c)}`],
+   ['Catho','todas',`https://www.catho.com.br/vagas/${slug(c)}/`],
+   ['Google','vários sites',`https://www.google.com/search?q=${e('vagas '+c+' '+(rem?'home office':loc))}&ibp=htl;jobs`]];
+  const bool='('+cargos.map(x=>'"'+x+'"').join(' OR ')+')'+(rem?' AND ("remoto" OR "home office" OR "híbrido")':'');
+  return `${header('Buscar','Escolha um cargo e abra a plataforma. Achou uma boa? Leve para Avaliar.')}
+  <div class="seg">${cargos.map(x=>`<button class="${x===c?'on':''}" data-cargo="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <div class="boards">${B.map((b,i)=>`<a href="${esc(b[2])}" target="_blank" rel="noopener" style="background:${['var(--sun)','var(--lav)','var(--sky)','var(--pink)','#9fe2bf'][i%5]}">${b[0]}<span>${b[1]}</span></a>`).join('')}</div>
+  <section class="sec"><header><h2>Busca combinada</h2><button class="link" data-copy="#bool">Copiar</button></header><pre id="bool">${esc(bool)}</pre><p class="muted small" style="margin-top:8px">Cole no LinkedIn ou no Google para buscar todos os cargos de uma vez.</p></section>
+  ${S.ai?`<section class="sec"><header><h2>Mais ideias</h2></header><button class="btn sec2 wide" data-a="aiSearch">${ICON.spark}<span>Sugerir cargos parecidos</span></button><div id="aiOut"></div></section>`:''}`;
+};
+
+V.avaliar=()=>{
+  const p=prof();if(!p)return noProfile();const d=S.evalDraft;
+  return `${header('Avaliar vaga','Cole o anúncio. A IA compara com o perfil e dá uma nota de A a F.')}
+  <form id="eform">
+   <label for="e_d">Descrição da vaga</label><textarea id="e_d" name="descricao" rows="7" placeholder="Cole aqui o texto do anúncio">${esc(d.descricao)}</textarea>
+   <label for="e_t">Cargo</label><input id="e_t" name="titulo" value="${esc(d.titulo)}" required>
+   <label for="e_c">Empresa</label><input id="e_c" name="empresa" value="${esc(d.empresa)}">
+   <label for="e_lo">Local, modalidade e salário</label><input id="e_lo" name="local" value="${esc(d.local)}" placeholder="Remoto, R$ 2.000">
+   <label for="e_l">Link do anúncio</label><input id="e_l" name="link" type="url" value="${esc(d.link)}" placeholder="https://">
+   <div class="bar">${S.ai?`<button type="button" class="btn acb" data-a="evalNew">${ICON.spark}<span>Avaliar</span></button>`:''}<button type="submit" class="btn sec2">Salvar em vagas</button></div>
+  </form>
+  <div id="evalOut" style="margin-top:22px">${d.av?evalHtml(d.av):''}</div>`;
+};
+
+V.perfil=()=>{
+  if(!S.profiles.length)return noProfile();
+  const p=S.draft&&S.draft.id===S.cur?S.draft:(S.draft={...prof()});
+  const ch=(arr,opts,key)=>`<div class="chips">${opts.map(o=>`<button type="button" class="chip ${list(arr).includes(o)?'on':''}" data-tog="${key}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  const inp=(k,l,ph='',t='text')=>`<label for="p_${k}">${l}</label><input id="p_${k}" data-f="${k}" type="${t}" value="${esc(p[k])}" placeholder="${esc(ph)}">`;
+  const ta=(k,l,ph='',r=4)=>`<label for="p_${k}">${l}</label><textarea id="p_${k}" data-f="${k}" rows="${r}" placeholder="${esc(ph)}">${esc(p[k])}</textarea>`;
+  const cargos=list(p.cargos);
+  return `<div class="people">${S.profiles.map(x=>`<button class="${x.id===S.cur?'on':''}" data-pick="${esc(x.id)}">${avatar(x)}<span>${esc(first(x.nome)||'Sem nome')}</span></button>`).join('')}<button data-a="newP"><span class="av plus">+</span><span>Novo</span></button></div>
+  <div class="phead"><button class="av lg" data-a="photo" style="background:${safeColor(p.cor)}" aria-label="Trocar foto">${/^data:image\/(png|jpe?g|webp);base64,/.test(p.foto||'')?`<img alt="" src="${p.foto}">`:esc(initials(p.nome))}</button>
+   <div style="width:100%"><h1 style="font-size:24px">${esc(p.nome||'Novo perfil')}</h1><p class="muted small" style="margin:4px 0 10px">Perfil ${pct(p)}% completo</p><div class="meter" style="max-width:260px;margin:0 auto"><i style="width:${pct(p)}%"></i></div><p class="small muted" style="margin-top:8px">Toque na foto para trocar</p></div></div>
+  <div class="group" style="padding:14px 18px 18px"><label style="margin-top:0">Cor do app</label><div class="colors">${COLORS.map(c=>`<button type="button" data-color="${c}" class="${safeColor(p.cor)===c?'on':''}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</div></div>
+  <details class="group" open><summary>O que procura <small>${cargos.length} cargos</small></summary>
+   <label>Cargos</label><div class="chips">${cargos.map(c=>`<button type="button" class="chip on" data-rmc="${esc(c)}">${esc(c)}<span class="x" aria-hidden="true">×</span></button>`).join('')}</div>
+   <div class="addrow"><input id="newCargo" placeholder="Adicionar cargo"><button type="button" class="btn sec2" data-a="addCargo">Adicionar</button></div>
+   ${inp('modalidade','Modalidade','Híbrido ou remoto')}${inp('salario','Pretensão salarial','R$ 1.800')}${inp('contrato','Contrato','CLT ou PJ')}${inp('disponibilidade','Pode começar','Imediata')}${inp('meta','Meta de candidaturas por semana','10','number')}
+  </details>
+  <details class="group"><summary>Interesses <small>${list(p.interesses).length+list(p.beneficios).length} escolhidos</small></summary>
+   <label>Setores que gostaria de trabalhar</label>${ch(p.interesses,SETORES,'interesses')}
+   <label>O que mais valoriza</label>${ch(p.beneficios,BENEF,'beneficios')}
+   ${ta('restricoes','Não quer de jeito nenhum','Ex.: trabalhar aos domingos, vendas ativas',2)}
+  </details>
+  <details class="group"><summary>Sobre ${esc(first(p.nome)||'a pessoa')}</summary>
+   ${inp('nome','Nome completo')}${inp('cidade','Cidade')}${inp('linkedin','LinkedIn','https://linkedin.com/in/…','url')}${ta('resumo','Resumo profissional','',4)}${ta('diferenciais','Conquistas com números','Ex.: 50 a 60 atendimentos por dia',3)}
+  </details>
+  <details class="group"><summary>Experiência e formação</summary>${ta('experiencias','Experiências','',7)}${ta('formacao','Formação e cursos','',5)}${ta('habilidades','Habilidades','',3)}${inp('idiomas','Idiomas')}</details>
+  <details class="group"><summary>Currículo completo</summary>${ta('cv','Texto do currículo','Cole aqui',10)}</details>
+  <div class="bar"><button class="btn" data-a="saveP">Salvar perfil</button>${S.ai?`<button class="btn sec2" data-a="aiProf">${ICON.spark}<span>Revisar com IA</span></button>`:''}</div>
+  <div id="profTips" style="margin-top:16px"></div>
+  ${window.NM_PWA?`<details class="group"><summary>Inteligência artificial <small>${S.ai?'ligada':'desligada'}</small></summary><p class="small muted">Para avaliar vagas, gerar kits e o plano, cole uma chave da API da Anthropic (console.anthropic.com). Ela fica só neste aparelho.</p><label for="aikey">Chave</label><input id="aikey" type="password" autocomplete="off" placeholder="sk-ant-…" value=""><div class="bar"><button class="btn" data-a="saveKey">Salvar chave</button>${S.ai?'<button class="btn sec2" data-a="delKey">Remover</button>':''}</div></details>`:''}
+  <details class="group"><summary>Backup dos dados</summary><p class="small muted">Salve uma cópia de todos os perfis e vagas, ou traga os dados de outro aparelho.</p><div class="bar">${S.dl?'<button class="btn sec2" data-a="exportData">Exportar backup</button>':''}<button class="btn sec2" data-a="importData">Importar backup</button></div></details>
+  <div class="bar"><button class="btn danger" data-a="delP">Excluir perfil</button></div>`;
+};
+
+
+V.plano=()=>{
+  const p=prof();if(!p)return noProfile();
+  const o=p.objetivo||{},pl=p.plano;
+  if(!pl||S.editGoal){
+    const g=S.goal||(S.goal={tipo:o.tipo||'Área',alvo:o.alvo||'',prazo:o.prazo||'3 meses',obs:o.obs||''});
+    const ph={'Área':'Ex.: Customer Success','Empresa':'Ex.: Hotmart, Localiza','Curso':'Ex.: tecnólogo em Gestão de RH'}[g.tipo];
+    return `${header('Plano de carreira','Diga onde quer chegar. O app monta um plano que fica salvo e funciona sem internet.')}
+    <label>Meu objetivo é entrar em</label><div class="goalt">${['Área','Empresa','Curso'].map(t=>`<button type="button" class="${g.tipo===t?'on':''}" data-gt="${t}" style="background:${{'Área':'var(--sun)','Empresa':'var(--sky)','Curso':'var(--pink)'}[t]}">${t==='Área'?'Uma área':t==='Empresa'?'Uma empresa':'Um curso'}</button>`).join('')}</div>
+    <label for="g_alvo">Qual?</label><input id="g_alvo" data-g="alvo" value="${esc(g.alvo)}" placeholder="${ph}">
+    <label>Em quanto tempo</label><div class="chips">${['1 mês','3 meses','6 meses','1 ano'].map(x=>`<button type="button" class="chip ${g.prazo===x?'on':''}" data-gp="${x}">${x}</button>`).join('')}</div>
+    <label for="g_obs">Algo mais que a IA deve saber</label><textarea id="g_obs" data-g="obs" rows="3" placeholder="Ex.: só posso estudar à noite, não tenho faculdade">${esc(g.obs)}</textarea>
+    <div class="bar">${S.ai?`<button class="btn acb" data-a="mkPlan">${ICON.spark}<span>${pl?'Refazer plano':'Criar meu plano'}</span></button>`:'<p class="muted">Abra pelo claude.ai com internet para criar o plano.</p>'}${pl?'<button class="btn sec2" data-a="cancelGoal">Cancelar</button>':''}</div>`;
+  }
+  const keys=[];(pl.etapas||[]).forEach((e,i)=>(e.tarefas||[]).forEach((_,k)=>keys.push(`e${i}t${k}`)));
+  const f=p.feito||{},done=keys.filter(k=>f[k]).length,pc=keys.length?Math.round(done/keys.length*100):0;
+  return `${header('Plano',esc(o.tipo==='Empresa'?'Entrar na '+o.alvo:o.tipo==='Curso'?'Curso: '+o.alvo:'Trabalhar com '+o.alvo)+' em '+esc(o.prazo))}
+  <div class="k hero" style="background:var(--lav);color:#16171b">${ART.buddy(safeColor(p.cor))}<span class="tagk">${done} de ${keys.length} tarefas</span><h1 style="font-size:40px">${pc}%</h1><div class="track" style="background:rgba(0,0,0,.1)"><i style="width:${pc}%;background:#16171b"></i></div><p style="color:#16171b">${esc(pl.resumo)}</p></div>
+  <section class="sec"><header><h2>Etapas</h2></header>${(pl.etapas||[]).map((e,i)=>`<div class="stage"><div class="when">${esc(e.prazo)}</div><div class="k" style="background:${['var(--sun)','var(--sky)','var(--pink)','var(--lav)','#9fe2bf'][i%5]}"><h3>${esc(e.titulo)}</h3>${(e.tarefas||[]).map((t,k)=>{const key=`e${i}t${k}`;return `<label class="task ${f[key]?'done':''}"><input type="checkbox" data-task="${key}" ${f[key]?'checked':''}><span>${esc(t)}</span></label>`}).join('')}</div></div>`).join('')}</section>
+  <section class="sec"><header><h2>Treino de entrevista</h2><span class="muted small">toque para ver a resposta</span></header>
+   ${(pl.treino||[]).map((q,i)=>`<button class="card2 ${S.rev&&S.rev[i]?'rev':''}" data-rev="${i}"><b>${esc(q.pergunta)}</b>${S.rev&&S.rev[i]?`<p>${esc(q.resposta)}</p>`:''}</button>`).join('')}</section>
+  <section class="sec"><header><h2>Apresentação de 30 segundos</h2><button class="link" data-copy="#pitch">Copiar</button></header><pre id="pitch">${esc(pl.pitch)}</pre></section>
+  <section class="sec"><header><h2>Para estudar</h2></header><ul class="rows">${(pl.estudos||[]).map(s=>`<li><div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${esc(s.nome)}</b><span class="meta">${esc(s.onde)}</span><p class="small muted">${esc(s.por_que)}</p></div></li>`).join('')}</ul></section>
+  <section class="sec"><header><h2>Rotina da semana</h2></header><ul class="plain">${(pl.rotina||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
+  <section class="sec"><header><h2>Dicas</h2></header><ul class="plain">${(pl.dicas||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
+  <div class="bar">${S.dl?'<button class="btn" data-a="dlPlan">Baixar para o celular</button>':''}<button class="btn sec2" data-a="editGoal">Mudar objetivo</button></div>
+  <p class="muted small" style="margin-top:12px">Este plano fica guardado no aparelho e abre sem internet enquanto o app estiver aberto. Para ter uma cópia que abre mesmo com o app fechado, use Baixar para o celular.</p>`;
+};
+function planFile(p){
+  const pl=p.plano,o=p.objetivo||{},e=esc;
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plano de ${e(first(p.nome))} · Na Mira</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px 18px;color:#1a1c21}h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 8px}label{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #e3e5e9}input{width:20px;height:20px;accent-color:${safeColor(p.cor)}}details{border:1px solid #e3e5e9;border-radius:14px;padding:12px 14px;margin:8px 0}summary{font-weight:600;cursor:pointer}pre{white-space:pre-wrap;background:#f2f3f5;border-radius:12px;padding:12px;font:inherit}.m{color:#6b7079}</style></head><body>
+<p class="m">Na Mira</p><h1>Plano de ${e(first(p.nome))}</h1><p class="m">${e(o.tipo)}: ${e(o.alvo)} · ${e(o.prazo)}</p><p>${e(pl.resumo)}</p>
+${(pl.etapas||[]).map((s,i)=>`<h2>${e(s.titulo)}</h2><p class="m">${e(s.prazo)}</p>${(s.tarefas||[]).map((t,k)=>`<label><input type="checkbox" data-k="e${i}t${k}"${(p.feito||{})['e'+i+'t'+k]?' checked':''}>${e(t)}</label>`).join('')}`).join('')}
+<h2>Treino de entrevista</h2>${(pl.treino||[]).map(q=>`<details><summary>${e(q.pergunta)}</summary><p>${e(q.resposta)}</p></details>`).join('')}
+<h2>Apresentação de 30 segundos</h2><pre>${e(pl.pitch)}</pre>
+<h2>Para estudar</h2>${(pl.estudos||[]).map(s=>`<p><b>${e(s.nome)}</b><br><span class="m">${e(s.onde)}</span><br>${e(s.por_que)}</p>`).join('')}
+<h2>Rotina da semana</h2><ul>${(pl.rotina||[]).map(x=>`<li>${e(x)}</li>`).join('')}</ul><h2>Dicas</h2><ul>${(pl.dicas||[]).map(x=>`<li>${e(x)}</li>`).join('')}</ul>
+<script>document.querySelectorAll('input').forEach(i=>{try{const v=localStorage.getItem('nm-'+i.dataset.k);if(v!==null)i.checked=v==='1'}catch(x){}i.onchange=()=>{try{localStorage.setItem('nm-'+i.dataset.k,i.checked?'1':'0')}catch(x){}}})<\/script></body></html>`;
+}
+/* ---------- render ---------- */
+function route(){const h=location.hash.slice(1);return V[h]?h:(S.profiles.length?'hoje':'perfil')}
+function render(force){
+  const a=document.activeElement;
+  if(!force&&a&&a.closest('#main,#sheet')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){S.pending=true;return}
+  S.pending=false;
+  const p=prof();document.documentElement.style.setProperty('--ac',safeColor((S.draft&&S.draft.id===S.cur?S.draft:p||{}).cor));
+  const r=route();document.querySelectorAll('#tabs a').forEach(x=>x.classList.toggle('on',x.hash==='#'+r));
+  $('#main').innerHTML=V[r]()+(S.local&&!window.NM_PWA?'<p class="muted small" style="margin-top:28px">Os dados estão só neste aparelho. Abra pelo claude.ai para sincronizar.</p>':'');
+  if(S.sheet){const j=S.jobs.find(x=>x.id===S.sheet);if(j)$('#sheet').innerHTML=sheetJob(j);else closeSheet()}
+  if(r==='hoje')bindDeck();
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending)render()},0));
+function setCur(id){S.cur=id;ls.set('pe-cur',id);S.draft=null;S.evalDraft={};render(true)}
+function openSheet(id){S.sheet=id;$('#sheet').innerHTML=sheetJob(S.jobs.find(x=>x.id===id));document.body.classList.add('open');$('#sheet').scrollTop=0}
+function closeSheet(){S.sheet=null;document.body.classList.remove('open')}
+let tT;function toast(msg,undo){$('#toastMsg').textContent=msg;const b=$('#toastAct');b.hidden=!undo;b.onclick=()=>{undo();$('#toast').classList.remove('show')};$('#toast').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('show'),4500)}
+
+/* ---------- pilha de vagas ---------- */
+function decide(dir){
+  const top=jobsOf().filter(j=>j.status==='Encontrada').sort((a,b)=>(a.created||0)-(b.created||0))[0];if(!top)return;
+  const el=document.querySelector('#deck .jc:not([aria-hidden])');
+  const go=async()=>{const prev=top.status;await setStatus(top,dir>0?'Avaliada':'Descartada');toast(dir>0?'Vaga na mira':'Vaga descartada',()=>save('jobs',{...top,status:prev}))};
+  if(el&&!matchMedia('(prefers-reduced-motion: reduce)').matches){el.style.transition='transform .3s ease,opacity .3s';el.style.transform=`translateX(${dir*130}%) rotate(${dir*14}deg)`;el.style.opacity='0';setTimeout(go,260)}else go();
+}
+function bindDeck(){
+  const el=document.querySelector('#deck .jc:not([aria-hidden])');if(!el)return;
+  let x0=null,dx=0;const st=el.querySelector('[data-stamp]');
+  el.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId);el.style.transition='none'});
+  el.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+    st.textContent=dx>0?'NA MIRA':'PASSO';st.style.color=st.style.borderColor=dx>0?'var(--ac)':'#c2410c';st.style.opacity=Math.min(1,Math.abs(dx)/90)});
+  el.addEventListener('pointerup',()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>90)decide(dx>0?1:-1);else if(Math.abs(dx)<6){openSheet(el.dataset.id)}else{el.style.transition='transform .25s';el.style.transform='';st.style.opacity=0}});
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',async ev=>{
+  const t=ev.target.closest('button,[data-open],a[data-seg]');if(!t)return;const a=t.dataset.a;
+  if(t.id==='toastAct')return;
+  if(t.dataset.seg){S.seg=t.dataset.seg;if(t.tagName==='A')return;render(true);return}
+  if(t.dataset.cargo){S.cargo=t.dataset.cargo;render(true);return}
+  if(t.dataset.open){openSheet(t.dataset.open);return}
+  if(t.dataset.pick){setCur(t.dataset.pick);return}
+  if(t.dataset.copy){try{await navigator.clipboard.writeText($(t.dataset.copy).textContent);toast('Copiado')}catch(e){toast('Selecione o texto e copie')}return}
+  if(t.dataset.color){S.draft.cor=t.dataset.color;render(true);return}
+  if(t.dataset.tog){const k=t.dataset.tog,v=t.dataset.v,arr=list(S.draft[k]);S.draft[k]=arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];t.classList.toggle('on');return}
+  if(t.dataset.rmc){S.draft.cargos=list(S.draft.cargos).filter(x=>x!==t.dataset.rmc).join(', ');render(true);return}
+  if(t.dataset.st){const j=S.jobs.find(x=>x.id===S.sheet);if(j){await setStatus(j,t.dataset.st);toast(LB[t.dataset.st]==='Descartada'?'Vaga descartada':'Status: '+LB[t.dataset.st])}return}
+  if(t.dataset.gt){S.goal.tipo=t.dataset.gt;render(true);return}
+  if(t.dataset.gp){S.goal.prazo=t.dataset.gp;render(true);return}
+  if(t.dataset.rev){S.rev=S.rev||{};S.rev[t.dataset.rev]=!S.rev[t.dataset.rev];render(true);return}
+  if(a==='editGoal'){S.editGoal=true;S.goal=null;render(true);return}
+  if(a==='cancelGoal'){S.editGoal=false;render(true);return}
+  if(a==='dlPlan'){const p=prof(),fn='plano-'+(slug(first(p.nome))||'carreira')+'.html',html=planFile(p);
+    try{await S.dl.save({filename:fn,data:new Blob([html],{type:'text/html'})})}catch(e){try{await S.dl.save({filename:fn,data:html})}catch(e2){toast('Download cancelado ou bloqueado')}}return}
+  if(a==='mkPlan'){const g=S.goal;if(!g.alvo.trim()){toast('Diga qual '+(g.tipo==='Empresa'?'empresa':g.tipo==='Curso'?'curso':'área'));return}
+    return aiRun(t,async()=>{
+    const pl=await ask(`Você é mentora de carreira no Brasil. Crie um plano de carreira prático e realista para a pessoa abaixo chegar ao objetivo. Use SOMENTE fatos do perfil sobre ela (não invente experiências). Priorize cursos gratuitos e reconhecidos no Brasil (Fundação Bradesco, Sebrae, ENAP, SENAI/SENAC, Google, Coursera gratuito) e diga onde encontrar. Linguagem simples, frases curtas, português do Brasil.
+OBJETIVO: ${g.tipo}: ${g.alvo}. Prazo: ${g.prazo}. Observações: ${g.obs||'nenhuma'}
+Responda APENAS JSON {"resumo":"2-3 frases sobre a estratégia","etapas":[4-5 etapas em ordem {"titulo":"","prazo":"ex.: Semanas 1-2","tarefas":[3-5 tarefas concretas e verificáveis]}],"treino":[8 {"pergunta":"pergunta provável de entrevista para esse objetivo","resposta":"resposta-modelo em 1ª pessoa usando só fatos do perfil, até 80 palavras"}],"pitch":"apresentação pessoal de 30 segundos em 1ª pessoa","estudos":[4-6 {"nome":"","onde":"","por_que":"uma frase"}],"rotina":[5 itens no formato 'Segunda: ...'],"dicas":[5-6 dicas específicas para o objetivo]}
+
+PERFIL:
+${ptext(prof())}`);
+    const cur=prof();await save('profiles',{...cur,objetivo:{...g},plano:pl,feito:{}});S.editGoal=false;S.goal=null;S.rev={};toast('Plano criado e salvo no aparelho');render(true)})}
+  if(a==='closeNews'){closeSheet();return}
+  if(a==='exportData'){const d=JSON.stringify({app:'namira',v:1,profiles:S.profiles,jobs:S.jobs});try{await S.dl.save({filename:'namira-backup-'+today()+'.json',data:new Blob([d],{type:'application/json'})});toast('Backup exportado')}catch(e){try{await S.dl.save({filename:'namira-backup-'+today()+'.json',data:d});toast('Backup exportado')}catch(e2){toast('Exportação cancelada')}}return}
+  if(a==='importData'){$('#restore').click();return}
+  if(a==='saveKey'){const k=$('#aikey').value.trim();if(!/^sk-ant-/.test(k)){toast('Essa chave não parece da Anthropic');return}ls.set('pe-key',k);window.NM_AI&&(S.ai=window.NM_AI());toast('IA ligada');render(true);return}
+  if(a==='delKey'){try{localStorage.removeItem('pe-key')}catch(e){}S.ai=null;toast('Chave removida');render(true);return}
+  if(a==='newP'){const p={id:uid('p'),nome:'',meta:10,cor:COLORS[S.profiles.length%COLORS.length],created:Date.now()};await save('profiles',p);setCur(p.id);location.hash='#perfil';return}
+  if(a==='addCargo'){const v=$('#newCargo').value.trim();if(v){S.draft.cargos=[...list(S.draft.cargos),v].join(', ');render(true)}return}
+  if(a==='photo'){$('#photo').click();return}
+  if(a==='saveP'){const cur=prof()||{};await save('profiles',{...cur,...S.draft,objetivo:cur.objetivo,plano:cur.plano,feito:cur.feito});toast('Perfil salvo');S.draft=null;render(true);return}
+  if(a==='delP'){toast('Toque de novo em Excluir em até 4 s para confirmar');if(S.armDel){const id=S.cur;S.cur=null;S.draft=null;await del('profiles',id);pickCur();render(true)}S.armDel=true;setTimeout(()=>S.armDel=false,4000);return}
+  if(a==='skip')return decide(-1);
+  if(a==='want')return decide(1);
+  if(a==='evalTop'){const top=jobsOf().filter(j=>j.status==='Encontrada').sort((x,y)=>(x.created||0)-(y.created||0))[0];if(top)openSheet(top.id);return}
+  if(a==='delJob'){const j=S.jobs.find(x=>x.id===S.sheet);closeSheet();await del('jobs',j.id);toast('Vaga excluída',()=>save('jobs',j));return}
+  if(a==='evalJob'){const j=S.jobs.find(x=>x.id===S.sheet);return aiRun(t,async()=>{const av=await ask(EVAL_PROMPT(prof(),j));await save('jobs',{...j,av})})}
+  if(a==='kit'){const j=S.jobs.find(x=>x.id===S.sheet);return aiRun(t,async()=>{
+    const k=await ask(`Você é especialista em currículos e recrutamento no Brasil. Monte um kit de candidatura para a vaga usando SOMENTE fatos do perfil (nunca invente experiência, números ou formação). Use as palavras-chave da vaga onde forem verdadeiras. Português do Brasil, tom natural. Responda APENAS JSON {"resumo_cv":"3-4 linhas","bullets":[4-6 frases de experiência começando com verbo],"carta":"até 180 palavras","mensagem":"mensagem para recrutador no LinkedIn, até 300 caracteres","perguntas":[6 perguntas prováveis na entrevista]}.\n\nPERFIL:\n${ptext(prof())}\n\nVAGA: ${j.titulo} — ${j.empresa||''}\n${j.descricao||''}`);
+    await save('jobs',{...j,kit:k});toast('Kit pronto')})}
+  if(a==='evalNew'){const d=Object.fromEntries(new FormData($('#eform')));S.evalDraft={...d};if(!d.descricao.trim()){toast('Cole a descrição da vaga primeiro');return}
+    return aiRun(t,async()=>{const av=await ask(EVAL_PROMPT(prof(),d));S.evalDraft={...d,av};$('#evalOut').innerHTML=evalHtml(av);$('#evalOut').scrollIntoView({behavior:'smooth'})})}
+  if(a==='aiSearch')return aiRun(t,async()=>{
+    const r=await ask(`Você é especialista em recrutamento no Brasil. Para o perfil abaixo, responda APENAS JSON {"cargos":[8 títulos de vaga equivalentes usados no Brasil],"empresas":[6 tipos de empresa que contratam esse perfil, considerando os setores de interesse],"dicas":[3 dicas práticas de busca]}.\n\nPERFIL:\n${ptext(prof())}`);
+    $('#aiOut').innerHTML=`<label>Toque para adicionar aos cargos</label><div class="chips">${(r.cargos||[]).map(x=>`<button class="chip" data-addc="${esc(x)}">${esc(x)}</button>`).join('')}</div><h3 style="margin-top:16px">Onde procurar</h3><ul class="plain">${(r.empresas||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 style="margin-top:10px">Dicas</h3><ul class="plain">${(r.dicas||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`});
+  if(t.dataset.addc){const p={...prof()},c=list(p.cargos);if(!c.includes(t.dataset.addc)){p.cargos=[...c,t.dataset.addc].join(', ');t.classList.add('on');S.draft=null;await save('profiles',p)}return}
+  if(a==='aiProf')return aiRun(t,async()=>{
+    const r=await ask(`Você é recrutadora sênior no Brasil. Revise este perfil e responda APENAS JSON {"nota":0-10,"melhorias":[4-6 ações concretas],"resumo_sugerido":"resumo profissional de 3-4 linhas em 1ª pessoa, sem inventar fatos"}.\n\nPERFIL:\n${ptext(S.draft)}`);
+    $('#profTips').innerHTML=`<div class="score" style="display:block"><b>Nota do perfil: ${esc(r.nota)}/10</b><ul class="plain">${(r.melhorias||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 style="margin:12px 0 8px">Resumo sugerido</h3><pre id="rs">${esc(r.resumo_sugerido)}</pre><button class="link" data-copy="#rs">Copiar</button></div>`});
+});
+document.addEventListener('input',ev=>{if(ev.target.dataset.g&&S.goal)S.goal[ev.target.dataset.g]=ev.target.value;const f=ev.target.dataset.f;if(f&&S.draft)S.draft[f]=ev.target.value;if(ev.target.closest('#eform'))S.evalDraft={...S.evalDraft,[ev.target.name]:ev.target.value}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.sheet)closeSheet();if(ev.key==='Enter'&&ev.target.id==='newCargo'){ev.preventDefault();document.querySelector('[data-a=addCargo]').click()}
+  if(route()==='hoje'&&!/INPUT|TEXTAREA/.test(ev.target.tagName)){if(ev.key==='ArrowRight')decide(1);if(ev.key==='ArrowLeft')decide(-1)}});
+document.addEventListener('change',async ev=>{if(ev.target.dataset.task){const p=prof(),k=ev.target.dataset.task;ev.target.closest('.task').classList.toggle('done',ev.target.checked);ev.target.blur();await save('profiles',{...p,feito:{...(p.feito||{}),[k]:ev.target.checked}});return}if(ev.target.id==='fu'){const j=S.jobs.find(x=>x.id===S.sheet);if(j)await save('jobs',{...j,followup:ev.target.value})}});
+document.addEventListener('submit',async ev=>{ev.preventDefault();if(ev.target.id!=='eform')return;const d=Object.fromEntries(new FormData(ev.target));if(!d.titulo.trim()){toast('Informe o cargo');return}
+  const av=S.evalDraft.av||null;await save('jobs',{id:uid('j'),pid:S.cur,...d,av,status:av?'Avaliada':'Encontrada',created:Date.now()});S.evalDraft={};toast('Vaga salva');location.hash='#vagas'});
+$('#scrim').addEventListener('click',closeSheet);
+$('#restore').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(d.app!=='namira'||!Array.isArray(d.profiles)||!Array.isArray(d.jobs))throw 0;
+  for(const x of d.profiles)if(x&&typeof x.id==='string')await save('profiles',x);for(const x of d.jobs)if(x&&typeof x.id==='string')await save('jobs',x);pickCur();render(true);toast(`Importados ${d.profiles.length} perfis e ${d.jobs.length} vagas`)}catch(e){toast('Arquivo de backup inválido')}};r.readAsText(f)});
+$('#photo').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f||!S.draft)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=160,m=Math.min(img.width,img.height);c.width=c.height=s;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);S.draft.foto=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(img.src);render(true);toast('Foto pronta. Toque em Salvar perfil.')};img.src=URL.createObjectURL(f);ev.target.value=''});
+addEventListener('hashchange',()=>{closeSheet();render(true);scrollTo(0,0)});
+
+
+/* ---------- novidades ---------- */
+const VERSAO='1.0.0';
+const NOVIDADES=['Visual novo, com cartões coloridos e objetos 3D','Plano de carreira que funciona sem internet','Arraste as vagas: direita põe na mira, esquerda passa','Perfil com foto, cor do app e interesses'];
+function novidades(){let v=null;try{v=localStorage.getItem('pe-ver')}catch(e){}
+  if(v===VERSAO)return;try{localStorage.setItem('pe-ver',VERSAO)}catch(e){}
+  if(v===null&&!S.profiles.length)return;
+  S.sheet=null;$('#sheet').innerHTML=`<div style="text-align:center">${ART.buddy('#ffc93c').replace('class="art"','class="art" style="width:120px;position:static"')}<h2 style="margin-top:6px">O Na Mira foi atualizado</h2><p class="muted small" style="margin-top:4px">Versão ${VERSAO}</p></div><ul class="plain" style="margin:16px 0">${NOVIDADES.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><button class="btn wide" data-a="closeNews">Bora usar</button>`;
+  document.body.classList.add('open')}
+/* ---------- início ---------- */
+{const c=ls.get('pe-cache');if(c&&c.profiles){S.profiles=c.profiles;S.jobs=c.jobs||[];pickCur()}}
+const net=()=>{$('#off').hidden=navigator.onLine;if(navigator.onLine)flush()};addEventListener('online',()=>{net();render()});addEventListener('offline',()=>{net();render()});net();
+render(true);
+setTimeout(novidades,900);
+const timer=setTimeout(()=>{if(!S.db)useLocal()},navigator.onLine?10000:300);
+clearTimeout(timer);useLocal();
+S.dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+window.NM_AI=()=>{const call=async(prompt)=>{const k=ls.get('pe-key');if(!k)throw {message:'sem chave'};
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:6000,messages:[{role:'user',content:prompt+'\n\nResponda somente com o JSON, sem texto antes ou depois.'}]})});
+  if(r.status===429)throw {code:'rate_limited'};if(!r.ok)throw {message:'erro '+r.status};const d=await r.json();return (d.content||[]).map(c=>c.text||'').join('')};
+  const f=async p=>({text:await call(p)});f.json=async p=>{const t=await call(p);return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))};return f};
+if(ls.get('pe-key'))S.ai=window.NM_AI();
+render(true);
+
+/* instalação guiada */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),isSafari=isIOS&&!/crios|fxios|edgios|gsa/i.test(navigator.userAgent);
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showGuide()});
+function showGuide(){if(standalone)return;let seen=false;try{seen=sessionStorage.getItem('nm-guide')}catch(e){}if(seen&&!deferred)return;
+  const ico='<img src="icons/icon-192.png" alt="" style="width:84px;height:84px;border-radius:20px;box-shadow:0 14px 30px -14px rgba(47,91,234,.8)">';
+  const step=(n,t)=>`<div style="display:flex;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:14px 16px;margin-top:10px"><span style="width:32px;height:32px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-weight:800;flex:none">${n}</span><span>${t}</span></div>`;
+  const share='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  let body;
+  if(deferred)body=`<div class="bar"><button class="btn acb wide" id="instNow">Instalar Na Mira</button></div>`;
+  else if(isIOS&&!isSafari)body=step(1,'Abra este link no <b>Safari</b>. Por aqui o iPhone não deixa instalar.');
+  else if(isIOS)body=step(1,`Toque em ${share} <b>Compartilhar</b>. Se não estiver na barra de baixo, toque em <b>…</b> ou <b>≡</b> primeiro.`)+step(2,'Role para baixo e toque em <b>Adicionar à Tela de Início</b>.')+step(3,'Toque em <b>Adicionar</b>, no canto de cima. Pronto: o Na Mira aparece com o ícone azul.');
+  else body=step(1,'No menu <b>⋮</b> do navegador, toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.');
+  S.sheet=null;$('#sheet').innerHTML=`<div style="text-align:center">${ico}<h2 style="margin-top:14px">Instale o Na Mira</h2><p class="muted small" style="margin-top:6px">Fica no celular como app, abre em tela cheia, funciona sem internet e avisa quando tiver versão nova.</p></div>${body}<div class="bar" style="margin-top:8px"><button class="btn danger wide" data-a="closeNews">Agora não</button></div>`;
+  document.body.classList.add('open');try{sessionStorage.setItem('nm-guide','1')}catch(e){}
+  const b=$('#instNow');if(b)b.onclick=async()=>{deferred.prompt();await deferred.userChoice;deferred=null;closeSheet()}}
+setTimeout(()=>{if(!document.body.classList.contains('open'))showGuide()},1200);
+
+/* atualizações */
+if('serviceWorker' in navigator){
+  const ask=w=>{S.sheet=null;$('#sheet').innerHTML=`<div style="text-align:center">${ART.target('#2f5bea').replace('class="art"','class="art" style="width:130px;position:static"')}<h2>Nova versão do Na Mira</h2><p class="muted small" style="margin-top:6px">Tem novidade esperando por você. Leva um segundo.</p></div><div class="bar"><button class="btn acb wide" id="doUpdate">Atualizar agora</button></div><div class="bar" style="margin-top:6px"><button class="btn danger wide" data-a="closeNews">Depois</button></div>`;document.body.classList.add('open');$('#doUpdate').onclick=()=>w.postMessage('skip')};
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});
+    const check=()=>navigator.onLine&&reg.update().catch(()=>{});setInterval(check,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+  }).catch(()=>{});
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()});
+}
+}
+</script>
+</body>
+</html>
